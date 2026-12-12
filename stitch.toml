@@ -1,0 +1,25 @@
+# Stitch Architecture Configuration for GoldSrc.rs
+
+[project]
+name = "goldsrc-engine"
+edition = "2024"
+architecture = "sma"
+
+[pipeline]
+context = "EngineFrameContext"
+alignment = 64
+phases = [
+    "Ingestion",
+    "Physics",
+    "Logic",
+    "Mutation",
+    "Presentation",
+]
+
+[crates]
+ir = "crates/goldsrc-formats-ir"
+api = "crates/goldsrc-engine-api"
+core = "crates/goldsrc-engine-core"
+physics = "crates/goldsrc-engine-physics"
+ffi = "crates/goldsrc-engine-ffi"
+facade = "crates/goldsrc-engine"

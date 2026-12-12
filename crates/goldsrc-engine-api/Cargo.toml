@@ -1,0 +1,22 @@
+[package]
+name = "goldsrc-engine-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure vendor-agnostic engine abstractions, SPI contracts, and 3-Tier API for GoldSrc.rs"
+
+[dependencies]
+goldsrc-formats-ir = { workspace = true }
+serde = { workspace = true, optional = true }
+
+[features]
+default = ["std"]
+std = ["goldsrc-formats-ir/std", "serde?/std"]
+serde = ["dep:serde", "goldsrc-formats-ir/serde"]
+builder = []
+
+[lints]
+workspace = true

@@ -1,0 +1,30 @@
+[package]
+name = "goldsrc-engine-net"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Next-gen zero-allocation rollback netcode, sub-tick input, and GoldSrc Protocol 48 transport"
+
+[features]
+default = ["goldsrc"]
+goldsrc = []
+nextgen = []
+
+[dependencies]
+goldsrc-formats-ir = { path = "../goldsrc-formats-ir" }
+goldsrc-engine-api = { path = "../goldsrc-engine-api" }
+goldsrc-engine-physics = { path = "../goldsrc-engine-physics" }
+wire-ring = { workspace = true, features = ["std", "builder", "alloc"] }
+stitch-wire-core = { workspace = true, features = ["alloc"] }
+stitch-data-core = { workspace = true, features = ["alloc"] }
+bytemuck = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+
+[lints]
+workspace = true

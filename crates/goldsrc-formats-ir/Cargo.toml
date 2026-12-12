@@ -1,0 +1,24 @@
+[package]
+name = "goldsrc-formats-ir"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Canonical zero-copy Intermediate Representation (IR) types for GoldSrc formats, kinematics, and physics"
+
+[dependencies]
+bytemuck = { workspace = true }
+zerocopy = { workspace = true }
+odd-int = { workspace = true }
+narrow-ptr = { workspace = true, features = ["odd-int"] }
+serde = { workspace = true, optional = true }
+
+[features]
+default = ["std"]
+std = ["odd-int/std", "narrow-ptr/std", "serde?/std"]
+serde = ["dep:serde", "odd-int/serde", "narrow-ptr/serde"]
+
+[lints]
+workspace = true

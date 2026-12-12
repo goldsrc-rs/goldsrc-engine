@@ -1,0 +1,23 @@
+[package]
+name = "goldsrc-engine-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Core SMA 5-phase frame pipeline, cvar sandbox, command router, and lock-free queues for GoldSrc.rs"
+
+[dependencies]
+goldsrc-formats-ir = { workspace = true, features = ["std"] }
+goldsrc-engine-api = { workspace = true, features = ["std"] }
+stitch-core = { workspace = true, features = ["std"] }
+statefs-core = { workspace = true, features = ["std"] }
+modtree-core = { workspace = true, features = ["std", "alloc"] }
+wire-ring = { workspace = true, features = ["std", "alloc"] }
+proc-safety = { workspace = true, features = ["std"] }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,38 @@
+[package]
+name = "goldsrc-formats"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Canonical asset codecs, transpilers, and zero-copy caching for GoldSrc.rs"
+
+[features]
+default = ["goldsrc"]
+goldsrc = []
+modern = []
+fnassets = ["dep:fnassets-core"]
+
+[dependencies]
+goldsrc-formats-ir = { path = "../goldsrc-formats-ir" }
+silicon-kit = { workspace = true, features = ["crc32", "streaming"] }
+flatasset-core = { workspace = true }
+flatasset-texture = { workspace = true }
+flatasset-mesh = { workspace = true }
+flatasset-world = { workspace = true }
+flatasset-audio = { workspace = true }
+fnassets-core = { workspace = true, optional = true }
+zerocopy = { workspace = true }
+bytemuck = { workspace = true }
+thiserror = { workspace = true }
+blake3 = { workspace = true }
+memmap2 = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+tempfile = "3"
+
+[lints]
+workspace = true

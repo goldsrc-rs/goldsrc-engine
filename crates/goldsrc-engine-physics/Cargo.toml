@@ -1,0 +1,21 @@
+[package]
+name = "goldsrc-engine-physics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Deterministic ReGameDLL pm_shared player physics and BSP hull collision engine for GoldSrc.rs"
+
+[dependencies]
+goldsrc-formats-ir = { workspace = true, features = ["std"] }
+goldsrc-engine-api = { workspace = true, features = ["std"] }
+machine-core = { workspace = true, features = ["std"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+
+[lints]
+workspace = true

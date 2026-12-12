@@ -1,16 +1,16 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/goldhub-manifest",
-    "crates/goldhub-vfs",
-    "crates/goldhub-formats",
-    "crates/goldhub-net",
-    "crates/goldhub-physics",
-    "crates/goldhub-audio",
-    "crates/goldhub-engine-api",
-    "crates/goldhub-game-cstrike",
-    "crates/goldhub-server-cstrike",
-    "crates/goldhub-app",
+    "crates/goldsrc-formats-ir",
+    "crates/goldsrc-formats",
+    "crates/goldsrc-vfs",
+    "crates/goldsrc-engine-api",
+    "crates/goldsrc-engine-core",
+    "crates/goldsrc-engine-physics",
+    "crates/goldsrc-engine-audio",
+    "crates/goldsrc-engine-net",
+    "crates/goldsrc-engine-ffi",
+    "crates/goldsrc-engine",
 ]
 
 [workspace.package]
@@ -19,10 +19,22 @@ edition = "2024"
 rust-version = "1.88"
 authors = ["ulquiorracode <ulquiorrascifferofficial@gmail.com>"]
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/goldsrc-rs/goldhub"
+repository = "https://github.com/goldsrc-rs/GoldSrc.rs"
 
 [workspace.dependencies]
-serde = { version = "1.0", features = ["derive"] }
+# Internal workspace crates
+goldsrc-formats-ir = { path = "crates/goldsrc-formats-ir", default-features = false }
+goldsrc-formats = { path = "crates/goldsrc-formats" }
+goldsrc-vfs = { path = "crates/goldsrc-vfs" }
+goldsrc-engine-api = { path = "crates/goldsrc-engine-api", default-features = false }
+goldsrc-engine-core = { path = "crates/goldsrc-engine-core" }
+goldsrc-engine-physics = { path = "crates/goldsrc-engine-physics" }
+goldsrc-engine-audio = { path = "crates/goldsrc-engine-audio" }
+goldsrc-engine-net = { path = "crates/goldsrc-engine-net" }
+goldsrc-engine-ffi = { path = "crates/goldsrc-engine-ffi" }
+
+# Core standard ecosystem dependencies
+serde = { version = "1.0", default-features = false, features = ["derive"] }
 serde_json = "1.0"
 toml = "0.8"
 kdl = "4.6"
@@ -31,38 +43,86 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 memmap2 = "0.9"
 blake3 = "1.5"
-zerocopy = { version = "0.8", features = ["derive"] }
-bytemuck = { version = "1.21", features = ["derive"] }
+zerocopy = { version = "0.8", default-features = false, features = ["derive"] }
+bytemuck = { version = "1.21", default-features = false, features = ["derive"] }
 proptest = "1.6"
-bevy = { version = "0.15", default-features = false, features = [
-    "bevy_winit",
-    "bevy_render",
-    "bevy_core_pipeline",
-    "bevy_pbr",
-    "bevy_asset",
-    "bevy_window",
-    "bevy_ui",
-    "bevy_text",
-    "bevy_audio",
-    "wav",
-    "default_font",
-    "tonemapping_luts",
-    "x11",
-    "multi_threaded",
-] }
 
-# Low-level ecosystem crates
-proc-safety = { git = "https://github.com/ulquiorracode/proc-safety-rs.git", branch = "dev" }
-wire-ring = { git = "https://github.com/ulquiorracode/wire-ring-rs.git", branch = "dev" }
-stitch-data-layout = { git = "https://github.com/ulquiorracode/stitch-rs.git", branch = "dev" }
-odd-int = { git = "https://github.com/ulquiorracode/odd-int-rs.git", branch = "dev" }
+# Stitch & low-level ecosystem crates
+stitch-core = { path = "../stitch-rs/stitch-framework/crates/stitch-core", default-features = false }
+stitch-macros = { path = "../stitch-rs/stitch-framework/crates/stitch-macros" }
+stitch-data-core = { path = "../stitch-rs/stitch-data/crates/stitch-data-core", default-features = false }
+stitch-data-layout = { path = "../stitch-rs/stitch-data/crates/stitch-data-layout", default-features = false }
+stitch-data = { path = "../stitch-rs/stitch-data/crates/stitch-data", default-features = false }
+stitch-wire-core = { path = "../stitch-rs/stitch-wire/crates/stitch-wire-core", default-features = false }
+stitch-wire = { path = "../stitch-rs/stitch-wire/crates/stitch-wire", default-features = false }
 
-# FlatFormats zero-allocation ecosystem
-flatasset-core = { git = "https://github.com/flat-formats-rs/flat-formats-asset.git", branch = "dev" }
-flatasset-texture = { git = "https://github.com/flat-formats-rs/flat-formats-asset.git", branch = "dev" }
-flatasset-mesh = { git = "https://github.com/flat-formats-rs/flat-formats-asset.git", branch = "dev" }
-flatasset-world = { git = "https://github.com/flat-formats-rs/flat-formats-asset.git", branch = "dev" }
-flatasset-audio = { git = "https://github.com/flat-formats-rs/flat-formats-asset.git", branch = "dev" }
+wire-ring-core = { path = "../wire-ring-rs/crates/wire-ring-core", default-features = false }
+wire-ring = { path = "../wire-ring-rs/crates/wire-ring", default-features = false }
+statefs-core = { path = "../statefs-rs/core/statefs-core", default-features = false }
+modtree-core = { path = "../modtree-rs/crates/modtree-core", default-features = false }
+machine-core = { path = "../machine-rs/crates/machine-core", default-features = false }
+abi-barrier-core = { path = "../abi-barrier-rs/crates/abi-barrier-core", default-features = false }
+abi-barrier-derive = { path = "../abi-barrier-rs/crates/abi-barrier-derive" }
+abi-barrier = { path = "../abi-barrier-rs/crates/abi-barrier", default-features = false }
+proc-safety = { path = "../proc-safety-rs", default-features = false }
+odd-int = { path = "../odd-int-rs", default-features = false }
+narrow-ptr = { path = "../narrow-ptr-rs", default-features = false }
+silicon-kit = { path = "../silicon-kit-rs", default-features = false }
+
+# FlatFormats & fnassets zero-allocation ecosystem
+flatasset-core = { path = "../FlatFormats.rs/flat-formats-asset/crates/flatasset-core" }
+flatasset-texture = { path = "../FlatFormats.rs/flat-formats-asset/crates/flatasset-texture" }
+flatasset-mesh = { path = "../FlatFormats.rs/flat-formats-asset/crates/flatasset-mesh" }
+flatasset-world = { path = "../FlatFormats.rs/flat-formats-asset/crates/flatasset-world" }
+flatasset-audio = { path = "../FlatFormats.rs/flat-formats-asset/crates/flatasset-audio" }
+fnassets-core = { path = "../fn-assets-rs/crates/fnassets-core", default-features = false }
+
+# Local sibling repository patches (relative paths only, zero hardcoded user paths)
+[patch."https://github.com/stitch-rs/stitch-framework.git"]
+stitch-core = { path = "../stitch-rs/stitch-framework/crates/stitch-core" }
+stitch-macros = { path = "../stitch-rs/stitch-framework/crates/stitch-macros" }
+
+[patch."https://github.com/stitch-rs/stitch-data.git"]
+stitch-data-core = { path = "../stitch-rs/stitch-data/crates/stitch-data-core" }
+stitch-data-layout = { path = "../stitch-rs/stitch-data/crates/stitch-data-layout" }
+stitch-data = { path = "../stitch-rs/stitch-data/crates/stitch-data" }
+
+[patch."https://github.com/stitch-rs/stitch-wire.git"]
+stitch-wire-core = { path = "../stitch-rs/stitch-wire/crates/stitch-wire-core" }
+stitch-wire = { path = "../stitch-rs/stitch-wire/crates/stitch-wire" }
+
+[patch."https://github.com/ulquiorracode/wire-ring-rs.git"]
+wire-ring-core = { path = "../wire-ring-rs/crates/wire-ring-core" }
+wire-ring = { path = "../wire-ring-rs/crates/wire-ring" }
+
+[patch."https://github.com/ulquiorracode/statefs-rs.git"]
+statefs-core = { path = "../statefs-rs/core/statefs-core" }
+
+[patch."https://github.com/ulquiorracode/modtree-rs.git"]
+modtree-core = { path = "../modtree-rs/crates/modtree-core" }
+
+[patch."https://github.com/ulquiorracode/machine-rs.git"]
+machine-core = { path = "../machine-rs/crates/machine-core" }
+
+[patch."https://github.com/ulquiorracode/proc-safety-rs.git"]
+proc-safety = { path = "../proc-safety-rs" }
+
+[patch."https://github.com/ulquiorracode/odd-int-rs.git"]
+odd-int = { path = "../odd-int-rs" }
+
+[patch."https://github.com/ulquiorracode/narrow-ptr-rs.git"]
+narrow-ptr = { path = "../narrow-ptr-rs" }
+
+[patch."https://github.com/ulquiorracode/silicon-kit-rs.git"]
+silicon-kit = { path = "../silicon-kit-rs" }
+
+[patch."https://github.com/flat-formats-rs/flat-formats-asset.git"]
+flatasset-core = { path = "../FlatFormats.rs/flat-formats-asset/crates/flatasset-core" }
+flatasset-texture = { path = "../FlatFormats.rs/flat-formats-asset/crates/flatasset-texture" }
+flatasset-mesh = { path = "../FlatFormats.rs/flat-formats-asset/crates/flatasset-mesh" }
+flatasset-world = { path = "../FlatFormats.rs/flat-formats-asset/crates/flatasset-world" }
+flatasset-audio = { path = "../FlatFormats.rs/flat-formats-asset/crates/flatasset-audio" }
+
 
 [workspace.lints.rust]
 unsafe_code = "warn"
@@ -109,5 +169,3 @@ lto = "thin"
 codegen-units = 1
 panic = "unwind"
 strip = "debuginfo"
-
-

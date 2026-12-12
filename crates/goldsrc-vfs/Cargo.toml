@@ -1,0 +1,23 @@
+[package]
+name = "goldsrc-vfs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "High-performance sandboxed Zero-Copy Virtual File System (VFS) for GoldSrc.rs"
+
+[dependencies]
+goldsrc-engine-api = { path = "../goldsrc-engine-api" }
+flatasset-core = { workspace = true }
+memmap2 = { workspace = true }
+blake3 = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+tempfile = "3.17"
+
+[lints]
+workspace = true

@@ -1,0 +1,18 @@
+[package]
+name = "goldsrc-engine-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "C-ABI safe FFI boundary, EdictHandle, and 2048-slot GhostEdict dirty-bitmask table via abi-barrier"
+
+[dependencies]
+goldsrc-formats-ir = { workspace = true, features = ["std"] }
+goldsrc-engine-api = { workspace = true, features = ["std"] }
+abi-barrier = { workspace = true, features = ["std"] }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true
