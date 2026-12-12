@@ -54,9 +54,31 @@ pub fn angle_vectors(angles: [f32; 3]) -> ([f32; 3], [f32; 3], [f32; 3]) {
     (forward, right, up)
 }
 
+/// Zero-sized marker type used when `pm_friction` is called without a world trace.
+struct NoWorldTrace;
+
+impl WorldTrace for NoWorldTrace {
+    fn trace_player_hull(
+        &self,
+        _start: [f32; 3],
+        end: [f32; 3],
+        _hull_idx: u32,
+    ) -> goldsrc_formats_ir::TraceResult {
+        goldsrc_formats_ir::TraceResult {
+            endpos: end,
+            fraction: 1.0,
+            ..Default::default()
+        }
+    }
+
+    fn test_player_position(&self, _pos: [f32; 3], _hull_idx: u32) -> Option<u32> {
+        None
+    }
+}
+
 /// Applies surface friction to player velocity when touching the ground (`PM_Friction`).
 pub fn pm_friction(state: &mut PlayerState, vars: &MoveVars, dt: f32) {
-    pm_friction_with_world::<dyn WorldTrace>(state, vars, dt, None);
+    pm_friction_with_world::<NoWorldTrace>(state, vars, dt, None);
 }
 
 /// Applies surface friction including `sv_edgefriction` drop-off detection (`PM_Friction`).

@@ -21,6 +21,7 @@ wire-ring = { workspace = true, features = ["std", "builder", "alloc"] }
 stitch-wire-core = { workspace = true, features = ["alloc"] }
 stitch-data-core = { workspace = true, features = ["alloc"] }
 bytemuck = { workspace = true }
+silicon-kit = { workspace = true, features = ["crc32"] }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 

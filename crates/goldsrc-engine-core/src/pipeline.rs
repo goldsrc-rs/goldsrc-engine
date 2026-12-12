@@ -1,5 +1,6 @@
 //! 5-phase monomorphic SMA frame pipeline via `stitch-core`.
 
+use crate::clock::EngineClock;
 use goldsrc_engine_api::EnginePhase;
 use goldsrc_formats_ir::KinematicsIr;
 use stitch_core::{Blackboard, FlowControl, Layer, Pipeline, StackNode, Terminal, TerminalNode};
@@ -20,6 +21,7 @@ pub struct EngineFrameContext {
     pub dt: f32,
     pub completed_phases_mask: u8,
     pub commands_processed: u32,
+    pub clock: EngineClock,
     pub kinematics: KinematicsIr,
 }
 
@@ -30,6 +32,7 @@ impl Default for EngineFrameContext {
             dt: 1.0 / 100.0,
             completed_phases_mask: 0,
             commands_processed: 0,
+            clock: EngineClock::default(),
             kinematics: KinematicsIr::default(),
         }
     }
@@ -70,6 +73,7 @@ impl Layer<EngineFrameContext, FrameIntent, FrameOutcome, CorePipelineError> for
         }
         ctx.tick = intent.target_tick;
         ctx.dt = intent.dt;
+        ctx.clock.advance_to(intent.target_tick, intent.dt);
         ctx.completed_phases_mask = 1 << (EnginePhase::Ingestion as u8);
         FlowControl::Proceed(intent)
     }

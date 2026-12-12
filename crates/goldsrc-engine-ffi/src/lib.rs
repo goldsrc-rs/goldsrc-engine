@@ -7,6 +7,9 @@
 use abi_barrier::{PanicStrategy, catch_panic_barrier, ensure_non_null};
 use goldsrc_engine_api::EngineCommandIr;
 use goldsrc_formats_ir::{BoundsIr, KinematicsIr};
+use narrow_ptr::RelPtr;
+use odd_int::{U6, U14};
+use stitch_data_layout::CacheAligned;
 use thiserror::Error;
 
 /// Maximum number of edicts supported in GoldSrc (2048 slots).
@@ -76,22 +79,46 @@ impl RawTakeDamageContext {
 
 /// Cache-aligned ghost mirror of a legacy `edict_t` for zero-copy FFI sync.
 #[repr(C, align(64))]
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GhostEdict {
     pub kinematics: KinematicsIr,
     pub bounds: BoundsIr,
     pub flags: u32,
     pub dead: u8,
-    pub move_type: u8,
-    pub dirty_mask: u16,
+    pub move_type: U6,
+    pub dirty_mask: U14,
+    pub payload_rel: RelPtr<u8, i16>,
 }
+
+impl Default for GhostEdict {
+    fn default() -> Self {
+        Self {
+            kinematics: KinematicsIr::default(),
+            bounds: BoundsIr::default(),
+            flags: 0,
+            dead: 0,
+            move_type: U6::ZERO,
+            dirty_mask: U14::ZERO,
+            payload_rel: RelPtr::from_raw_offset(0),
+        }
+    }
+}
+
+const _: () = {
+    assert!(core::mem::align_of::<GhostEdict>() == 64);
+    assert!(core::mem::size_of::<GhostEdict>() == 128);
+};
 
 /// Fixed 2048-slot ghost edict table with a 2048-bit dirty bitmask (`[u64; 32]`).
 #[derive(Debug, Clone)]
 pub struct GhostEdictTable {
     edicts: Box<[GhostEdict; MAX_EDICTS]>,
-    dirty_words: [u64; DIRTY_WORDS],
+    dirty_words: CacheAligned<[u64; DIRTY_WORDS]>,
 }
+
+const _: () = {
+    assert!(core::mem::align_of::<CacheAligned<[u64; DIRTY_WORDS]>>() == 64);
+};
 
 impl Default for GhostEdictTable {
     fn default() -> Self {
@@ -110,7 +137,7 @@ impl GhostEdictTable {
             .expect("exact MAX_EDICTS length");
         Self {
             edicts,
-            dirty_words: [0; DIRTY_WORDS],
+            dirty_words: CacheAligned::new([0; DIRTY_WORDS]),
         }
     }
 
@@ -133,7 +160,9 @@ impl GhostEdictTable {
             return Err(FfiError::InvalidEdictIndex(handle.0));
         }
         self.edicts[idx].kinematics = kinematics;
-        self.edicts[idx].dirty_mask |= mask_bits;
+        let combined =
+            (self.edicts[idx].dirty_mask.to_u64() | u64::from(mask_bits)) & U14::MAX.to_u64();
+        self.edicts[idx].dirty_mask = U14::from_u64(combined).unwrap_or(U14::MAX);
         self.mark_dirty(idx);
         Ok(())
     }
@@ -159,7 +188,7 @@ impl GhostEdictTable {
                 word &= word - 1;
                 let idx = (word_idx << 6) | bit;
                 visitor(EdictHandle(idx as u16), &mut self.edicts[idx]);
-                self.edicts[idx].dirty_mask = 0;
+                self.edicts[idx].dirty_mask = U14::ZERO;
                 count += 1;
             }
         }

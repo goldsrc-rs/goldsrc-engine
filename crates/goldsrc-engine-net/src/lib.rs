@@ -33,7 +33,7 @@ pub use protocol::{
     pack_crc32c_frame, unpack_crc32c_frame,
 };
 pub use telemetry::ReplayTelemetryWriter;
-pub use transport::{NetAddress, UdpTransport};
+pub use transport::{NetAddress, RateLimitingThreatFilter, UdpEndpoint, UdpTransport};
 
 #[cfg(test)]
 mod tests {

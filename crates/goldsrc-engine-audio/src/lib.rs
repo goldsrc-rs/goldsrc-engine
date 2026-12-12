@@ -7,6 +7,7 @@ pub mod error;
 pub mod footsteps;
 pub mod materials;
 pub mod mixer;
+pub mod sink;
 pub mod wav;
 
 pub use attenuation::{
@@ -27,6 +28,7 @@ pub use materials::{
     sanitize_texture_name,
 };
 pub use mixer::{AudioChannel, ChannelPool, MAX_AUDIO_CHANNELS, compute_channel_priority};
+pub use sink::MixerAudioSink;
 pub use wav::{
     AudioChannels, PcmData, RiffChunkHeader, SampleFormat, WavSound, WaveFmtPcm, decode_wav,
     encode_wav_pcm, is_supported_sample_rate, transcode_to_clean_16bit_44khz,

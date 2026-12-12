@@ -9,6 +9,7 @@ repository.workspace = true
 description = "Canonical GoldSrc/CS 1.6 audio engine, WAV PCM decoder, materials texture parser, spatial attenuation, DSP reverb/FIR, and 60-channel mixer"
 
 [dependencies]
+goldsrc-engine-api = { workspace = true, features = ["std"] }
 zerocopy = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }

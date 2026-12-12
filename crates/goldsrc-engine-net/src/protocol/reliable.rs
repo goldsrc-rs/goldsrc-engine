@@ -3,6 +3,8 @@
 
 use std::collections::{BTreeMap, VecDeque};
 
+use silicon_kit::CpuCaps;
+use silicon_kit::crc32::crc32c_with_caps;
 use stitch_wire_core::{OptimizationProfile, WireFlags, WireHeader, pack_frame, unpack_frame};
 use wire_ring::{Consumer, HeapStorage, Producer, split_ring};
 
@@ -247,4 +249,11 @@ pub fn unpack_crc32c_frame(frame_bytes: &[u8]) -> Result<&[u8], NetError> {
         NetError::MalformedHeader("stitch-wire-core CRC32-C check or header failed")
     })?;
     Ok(payload)
+}
+
+/// Computes a hardware-accelerated Castagnoli CRC32-C checksum using `silicon-kit` [`CpuCaps`].
+#[inline]
+#[must_use]
+pub fn hardware_crc32c(data: &[u8]) -> u32 {
+    crc32c_with_caps(data, CpuCaps::detect())
 }

@@ -12,6 +12,9 @@ description = "C-ABI safe FFI boundary, EdictHandle, and 2048-slot GhostEdict di
 goldsrc-formats-ir = { workspace = true, features = ["std"] }
 goldsrc-engine-api = { workspace = true, features = ["std"] }
 abi-barrier = { workspace = true, features = ["std"] }
+odd-int = { workspace = true }
+narrow-ptr = { workspace = true, features = ["odd-int"] }
+stitch-data-layout = { workspace = true }
 thiserror = { workspace = true }
 
 [lints]

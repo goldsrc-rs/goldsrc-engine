@@ -143,12 +143,12 @@ pub fn pm_unduck(state: &mut PlayerState, world: &(impl WorldTrace + ?Sized)) {
 
 /// Master single-tick player physics update (ReGameDLL `PM_PlayerMove`).
 #[allow(clippy::too_many_lines)]
-pub fn pm_player_move(
+pub fn pm_player_move<W: WorldTrace + ?Sized>(
     state: &mut PlayerState,
     cmd: &PlayerCmd,
     vars: &MoveVars,
     dt: f32,
-    world: &(impl WorldTrace + ?Sized),
+    world: &W,
 ) {
     if state.dead {
         return;
@@ -186,7 +186,7 @@ pub fn pm_player_move(
                 forward[2] * cmd.forward_move + right[2] * cmd.side_move + cmd.up_move,
             ];
             let (wishdir, wishspeed) = accelerate::normalize(wishvel);
-            pm_friction_with_world::<dyn WorldTrace>(state, vars, dt, None);
+            pm_friction_with_world::<W>(state, vars, dt, None);
             pm_accelerate(
                 &mut state.velocity,
                 wishdir,

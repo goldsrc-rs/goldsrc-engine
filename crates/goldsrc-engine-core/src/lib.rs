@@ -8,6 +8,7 @@
 //! - Zero-allocation tick rollback `SnapshotBuffer`
 //! - Process self-defense guard helper (`proc-safety`)
 
+pub mod clock;
 pub mod commands;
 pub mod cvar;
 pub mod pipeline;
@@ -15,6 +16,7 @@ pub mod queue;
 pub mod safety;
 pub mod snapshot;
 
+pub use clock::EngineClock;
 pub use commands::{CommandError, CommandRouter};
 pub use cvar::{CvarError, CvarFlags, CvarRegistry, clean_path_cow};
 pub use pipeline::{

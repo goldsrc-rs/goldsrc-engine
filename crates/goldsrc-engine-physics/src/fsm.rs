@@ -34,23 +34,36 @@ impl MovementRegime {
 }
 
 /// Transition step inputs for [`MovementFsm`].
-#[derive(Clone, Copy)]
-pub struct MovementStepInput<'a> {
+pub struct MovementStepInput<'a, W: WorldTrace + ?Sized> {
     pub cmd: &'a PlayerCmd,
     pub vars: &'a MoveVars,
-    pub world: &'a dyn WorldTrace,
+    pub world: &'a W,
     pub dt: f32,
 }
 
-/// Deterministic `machine-core` FSM governing player movement regime transitions.
-#[derive(Debug, Clone, Default)]
-pub struct MovementFsm<'a> {
-    pub state: PlayerState,
-    pub regime: MovementRegime,
-    _marker: core::marker::PhantomData<&'a ()>,
+impl<W: WorldTrace + ?Sized> Clone for MovementStepInput<'_, W> {
+    fn clone(&self) -> Self {
+        *self
+    }
 }
 
-impl MovementFsm<'_> {
+impl<W: WorldTrace + ?Sized> Copy for MovementStepInput<'_, W> {}
+
+/// Deterministic `machine-core` FSM governing player movement regime transitions.
+#[derive(Debug, Clone)]
+pub struct MovementFsm<'a, W: WorldTrace + ?Sized> {
+    pub state: PlayerState,
+    pub regime: MovementRegime,
+    _marker: core::marker::PhantomData<&'a W>,
+}
+
+impl<W: WorldTrace + ?Sized> Default for MovementFsm<'_, W> {
+    fn default() -> Self {
+        Self::new(PlayerState::default())
+    }
+}
+
+impl<W: WorldTrace + ?Sized> MovementFsm<'_, W> {
     /// Creates a new FSM initialized at `state`.
     #[must_use]
     pub fn new(state: PlayerState) -> Self {
@@ -63,9 +76,9 @@ impl MovementFsm<'_> {
     }
 }
 
-impl<'a> Machine for MovementFsm<'a> {
+impl<'a, W: WorldTrace + ?Sized> Machine for MovementFsm<'a, W> {
     type Yield = MovementRegime;
-    type Resume = MovementStepInput<'a>;
+    type Resume = MovementStepInput<'a, W>;
     type Return = ();
 
     fn step(&mut self, resume: Self::Resume) -> Step<Self::Yield, Self::Return> {
@@ -89,12 +102,12 @@ impl<'a> Machine for MovementFsm<'a> {
 pub struct GoldSrcMovementKernel;
 
 impl MovementKernel for GoldSrcMovementKernel {
-    fn step_player(
+    fn step_player<W: WorldTrace + ?Sized>(
         &self,
         state: &mut PlayerState,
         cmd: &PlayerCmd,
         vars: &MoveVars,
-        world: &dyn WorldTrace,
+        world: &W,
         dt: f32,
     ) {
         pm_player_move(state, cmd, vars, dt, world);
