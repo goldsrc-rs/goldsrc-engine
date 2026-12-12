@@ -29,6 +29,7 @@ pub struct NetConnection {
     rate_limiter: RateLimiter,
     jitter_buffer: AdaptiveJitterBuffer,
     ring: NetworkRingChannel,
+    dropped_rx_packets: u64,
 }
 
 impl NetConnection {
@@ -50,6 +51,7 @@ impl NetConnection {
             rate_limiter,
             jitter_buffer: AdaptiveJitterBuffer::new(),
             ring,
+            dropped_rx_packets: 0,
         })
     }
 
@@ -140,7 +142,16 @@ impl NetConnection {
 
         // 1. Drain socket into mirrored ring buffer
         while let Some((len, remote)) = self.transport.recv(&mut recv_buf)? {
-            let _ = self.ring.enqueue_packet(remote, &recv_buf[..len]);
+            if let Err(err) = self.ring.enqueue_packet(remote, &recv_buf[..len]) {
+                self.dropped_rx_packets = self.dropped_rx_packets.saturating_add(1);
+                self.flow.record_dropped_packets(1);
+                tracing::warn!(
+                    %err,
+                    len,
+                    dropped_rx_packets = self.dropped_rx_packets,
+                    "wire-ring queue saturated; dropping incoming packet"
+                );
+            }
         }
 
         // 2. Process next packet from ring
@@ -225,6 +236,13 @@ impl NetConnection {
     #[inline(always)]
     pub const fn reliable_sequence(&self) -> u32 {
         self.reliable_sequence
+    }
+
+    /// Returns the number of incoming packets dropped due to `wire-ring` saturation.
+    #[inline(always)]
+    #[must_use]
+    pub const fn dropped_rx_packets(&self) -> u64 {
+        self.dropped_rx_packets
     }
 
     /// Returns the local bound endpoint.

@@ -14,6 +14,12 @@ pub const MAX_FRAGMENT_PAYLOAD: usize = 1024;
 /// Maximum total reassembled message size (256 KiB) to prevent memory exhaustion.
 pub const MAX_REASSEMBLED_BYTES: usize = 256 * 1024;
 
+/// Maximum number of concurrent in-flight fragmented messages tracked by [`FragmentReassembler`].
+pub const MAX_IN_FLIGHT_FRAGMENTS: usize = 128;
+
+/// Maximum aggregate buffer bytes across all in-flight fragmented messages (16 MiB).
+pub const MAX_REASSEMBLY_BYTES: usize = 16 * 1024 * 1024;
+
 /// A single outgoing reliable fragment ready for transmission.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OutgoingFragment {
@@ -96,6 +102,7 @@ impl ReliableSendQueue {
 }
 
 struct ReassemblyEntry {
+    seq: u64,
     total_len: usize,
     received_bytes: usize,
     buffer: Vec<u8>,
@@ -106,6 +113,8 @@ struct ReassemblyEntry {
 #[derive(Default)]
 pub struct FragmentReassembler {
     in_flight: BTreeMap<u32, ReassemblyEntry>,
+    total_in_flight_bytes: usize,
+    next_seq: u64,
 }
 
 impl FragmentReassembler {
@@ -113,6 +122,31 @@ impl FragmentReassembler {
     #[must_use]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Returns the number of currently tracked in-flight fragmented messages.
+    #[must_use]
+    pub fn in_flight_count(&self) -> usize {
+        self.in_flight.len()
+    }
+
+    /// Returns the total allocated buffer bytes across all in-flight fragmented messages.
+    #[must_use]
+    pub const fn in_flight_bytes(&self) -> usize {
+        self.total_in_flight_bytes
+    }
+
+    fn evict_oldest(&mut self) -> Option<u32> {
+        let oldest_id = self
+            .in_flight
+            .iter()
+            .min_by_key(|(_, entry)| entry.seq)
+            .map(|(&id, _)| id)?;
+        if let Some(removed) = self.in_flight.remove(&oldest_id) {
+            self.total_in_flight_bytes =
+                self.total_in_flight_bytes.saturating_sub(removed.total_len);
+        }
+        Some(oldest_id)
     }
 
     /// Inserts a fragment and returns `Some(complete_payload)` once all bytes are received.
@@ -125,7 +159,7 @@ impl FragmentReassembler {
     ) -> Result<Option<Vec<u8>>, NetError> {
         let total = total_len as usize;
         let off = offset as usize;
-        if total == 0 || total > MAX_REASSEMBLED_BYTES {
+        if total == 0 || total > MAX_REASSEMBLED_BYTES || total > MAX_REASSEMBLY_BYTES {
             return Err(NetError::MalformedHeader("invalid total fragment length"));
         }
         let end = off
@@ -135,15 +169,34 @@ impl FragmentReassembler {
             return Err(NetError::MalformedHeader("fragment exceeds total length"));
         }
 
+        if !self.in_flight.contains_key(&fragment_id) {
+            while self.in_flight.len() >= MAX_IN_FLIGHT_FRAGMENTS
+                || self.total_in_flight_bytes.saturating_add(total) > MAX_REASSEMBLY_BYTES
+            {
+                if self.evict_oldest().is_none() {
+                    return Err(NetError::RingCapacityExhausted { requested: total });
+                }
+            }
+
+            let seq = self.next_seq;
+            self.next_seq = self.next_seq.wrapping_add(1);
+            self.total_in_flight_bytes = self.total_in_flight_bytes.saturating_add(total);
+            self.in_flight.insert(
+                fragment_id,
+                ReassemblyEntry {
+                    seq,
+                    total_len: total,
+                    received_bytes: 0,
+                    buffer: vec![0u8; total],
+                    received_ranges: Vec::new(),
+                },
+            );
+        }
+
         let entry = self
             .in_flight
-            .entry(fragment_id)
-            .or_insert_with(|| ReassemblyEntry {
-                total_len: total,
-                received_bytes: 0,
-                buffer: vec![0u8; total],
-                received_ranges: Vec::new(),
-            });
+            .get_mut(&fragment_id)
+            .ok_or(NetError::MalformedHeader("missing reassembly entry"))?;
 
         if entry.total_len != total {
             return Err(NetError::MalformedHeader(
@@ -162,7 +215,10 @@ impl FragmentReassembler {
         }
 
         if entry.received_bytes >= entry.total_len {
-            let completed = self.in_flight.remove(&fragment_id).map(|e| e.buffer);
+            let completed = self.in_flight.remove(&fragment_id).map(|e| {
+                self.total_in_flight_bytes = self.total_in_flight_bytes.saturating_sub(e.total_len);
+                e.buffer
+            });
             return Ok(completed);
         }
 

@@ -101,6 +101,10 @@ pub fn pm_friction_with_world<W: WorldTrace + ?Sized>(
     world: Option<&W>,
 ) {
     let speed = length(state.velocity);
+    if !speed.is_finite() {
+        state.velocity = [0.0; 3];
+        return;
+    }
     if speed < 0.1 {
         state.velocity = [0.0; 3];
         return;
@@ -179,22 +183,34 @@ pub fn pm_accelerate(
     dt: f32,
 ) {
     let currentspeed = dot(*velocity, wishdir);
+    if !currentspeed.is_finite() {
+        *velocity = [0.0; 3];
+        return;
+    }
     let addspeed = wishspeed - currentspeed;
 
-    if addspeed <= 0.0 {
+    if addspeed <= 0.0 || !addspeed.is_finite() {
         return;
     }
 
     // Authentic ReGameDLL / GoldSrc PM_Accelerate:
     // accelspeed = accel * pmove->frametime * wishspeed * pmove->friction
     let mut accelspeed = accel * dt * wishspeed * surface_friction;
+    if !accelspeed.is_finite() {
+        return;
+    }
     if accelspeed > addspeed {
         accelspeed = addspeed;
     }
 
-    velocity[0] += accelspeed * wishdir[0];
-    velocity[1] += accelspeed * wishdir[1];
-    velocity[2] += accelspeed * wishdir[2];
+    let next_x = velocity[0] + accelspeed * wishdir[0];
+    let next_y = velocity[1] + accelspeed * wishdir[1];
+    let next_z = velocity[2] + accelspeed * wishdir[2];
+    if next_x.is_finite() && next_y.is_finite() && next_z.is_finite() {
+        velocity[0] = next_x;
+        velocity[1] = next_y;
+        velocity[2] = next_z;
+    }
 }
 
 /// Authentic John Carmack / GoldSrc air strafe acceleration (`PM_AirAccelerate`).

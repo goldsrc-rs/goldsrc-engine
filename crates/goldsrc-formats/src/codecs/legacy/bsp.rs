@@ -145,7 +145,11 @@ fn extract_lump_slice<'a, T: FromBytes + Immutable + KnownLayout>(
 ) -> Result<&'a [T], FormatError> {
     let start = lump.offset as usize;
     let len = lump.length as usize;
-    let end = start + len;
+    let end = start.checked_add(len).ok_or_else(|| {
+        FormatError::CorruptedData(format!(
+            "lump '{name}' bounds overflow: offset {start} + length {len}"
+        ))
+    })?;
 
     if end > bytes.len() {
         return Err(FormatError::BufferTooSmall {
@@ -164,11 +168,15 @@ fn extract_lump_slice<'a, T: FromBytes + Immutable + KnownLayout>(
 fn extract_lump_raw<'a>(
     bytes: &'a [u8],
     lump: &BspLump,
-    _name: &'static str,
+    name: &'static str,
 ) -> Result<&'a [u8], FormatError> {
     let start = lump.offset as usize;
     let len = lump.length as usize;
-    let end = start + len;
+    let end = start.checked_add(len).ok_or_else(|| {
+        FormatError::CorruptedData(format!(
+            "lump '{name}' bounds overflow: offset {start} + length {len}"
+        ))
+    })?;
 
     if end > bytes.len() {
         return Err(FormatError::BufferTooSmall {

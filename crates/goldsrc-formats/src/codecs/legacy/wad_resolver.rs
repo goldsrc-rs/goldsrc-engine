@@ -8,15 +8,7 @@ use crate::codecs::legacy::bsp::BspLevel;
 use crate::codecs::legacy::wad::{Wad3Decoder, WadArchive};
 use crate::ir::TextureDescriptor;
 
-const DEFAULT_WAD_DIRS: &[&str] = &[
-    "C:/Games/CS 1.6 GoldClient/cstrike",
-    "C:/Games/CS 1.6 GoldClient/valve",
-    "C:/Games/CS 1.6 GoldClient/cstrike_downloads",
-    "D:/Repo/CS16/cstrike",
-    "D:/Repo/CS16/valve",
-    "cstrike",
-    "valve",
-];
+const DEFAULT_WAD_DIRS: &[&str] = &["cstrike", "valve", ".", "../cstrike", "../valve"];
 
 /// Finds a WAD file by filename across candidate directories and environment variables.
 #[must_use]

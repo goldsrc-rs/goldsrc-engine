@@ -203,7 +203,10 @@ fn test_inspect_nuke_glass_doors_compiled() {
     let bytes = fs::read(path).unwrap();
     let temp_cache = tempdir().unwrap();
     let pipeline = AssetPipeline::new(temp_cache.path());
-    let extra_dirs = [Path::new("C:/Games/CS 1.6 GoldClient/cstrike")];
+    let extra_dirs = [
+        Path::new("C:/Games/CS 1.6 GoldClient/cstrike"),
+        Path::new("C:/Games/CS 1.6 GoldClient/valve"),
+    ];
     let _bsp = Bsp30Decoder.decode(&bytes).unwrap();
     let (mesh, textures, _, _) = pipeline
         .load_bsp_level_full_with_search_dirs(&bytes, &extra_dirs)
@@ -243,7 +246,10 @@ fn test_inspect_de_dust2() {
     let (mesh, textures, _atlas, sky) = pipeline
         .load_bsp_level_full_with_search_dirs(
             &bytes,
-            &[Path::new("C:/Games/CS 1.6 GoldClient/cstrike")],
+            &[
+                Path::new("C:/Games/CS 1.6 GoldClient/cstrike"),
+                Path::new("C:/Games/CS 1.6 GoldClient/valve"),
+            ],
         )
         .expect("load de_dust2 level full with wad resolution");
 
@@ -354,7 +360,10 @@ fn test_inspect_inferno_shutters() {
     let bytes = fs::read(path).unwrap();
     let temp_cache = tempdir().unwrap();
     let pipeline = AssetPipeline::new(temp_cache.path());
-    let extra_dirs = [Path::new("C:/Games/CS 1.6 GoldClient/cstrike")];
+    let extra_dirs = [
+        Path::new("C:/Games/CS 1.6 GoldClient/cstrike"),
+        Path::new("C:/Games/CS 1.6 GoldClient/valve"),
+    ];
     let bsp = Bsp30Decoder.decode(&bytes).unwrap();
     let (_mesh, _textures, _, _) = pipeline
         .load_bsp_level_full_with_search_dirs(&bytes, &extra_dirs)
@@ -372,7 +381,10 @@ fn test_inspect_inferno_shutters() {
 fn test_inspect_de_nuke_and_cs_assault() {
     let temp_cache = tempdir().unwrap();
     let pipeline = AssetPipeline::new(temp_cache.path());
-    let extra_dirs = [Path::new("C:/Games/CS 1.6 GoldClient/cstrike")];
+    let extra_dirs = [
+        Path::new("C:/Games/CS 1.6 GoldClient/cstrike"),
+        Path::new("C:/Games/CS 1.6 GoldClient/valve"),
+    ];
 
     let is_tool = |name: &str| {
         let n = name.to_ascii_lowercase();

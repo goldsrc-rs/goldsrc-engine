@@ -22,6 +22,7 @@ stitch-wire-core = { workspace = true, features = ["alloc"] }
 stitch-data-core = { workspace = true, features = ["alloc"] }
 bytemuck = { workspace = true }
 thiserror = { workspace = true }
+tracing = { workspace = true }
 
 [dev-dependencies]
 proptest = { workspace = true }
