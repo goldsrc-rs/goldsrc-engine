@@ -22,5 +22,8 @@ stitch-core = { workspace = true, features = ["std"] }
 tracing = { workspace = true }
 thiserror = { workspace = true }
 
+[dev-dependencies]
+dhat = { workspace = true }
+
 [lints]
 workspace = true

@@ -46,6 +46,7 @@ blake3 = "1.5"
 zerocopy = { version = "0.8", default-features = false, features = ["derive"] }
 bytemuck = { version = "1.21", default-features = false, features = ["derive"] }
 proptest = "1.6"
+dhat = "0.3"
 
 # Stitch & low-level ecosystem crates
 stitch-core = { path = "../stitch-rs/stitch-framework/crates/stitch-core", default-features = false }
