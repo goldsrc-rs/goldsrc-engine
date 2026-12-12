@@ -24,6 +24,16 @@ thiserror = { workspace = true }
 
 [dev-dependencies]
 dhat = { workspace = true }
+criterion = { workspace = true }
+tempfile = "3"
+
+[[bench]]
+name = "engine_scoreboard"
+harness = false
+
+[[bench]]
+name = "criterion_hotpath"
+harness = false
 
 [lints]
 workspace = true
