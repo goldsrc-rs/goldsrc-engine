@@ -12,7 +12,6 @@ description = "Canonical asset codecs, transpilers, and zero-copy caching for Go
 default = ["goldsrc"]
 goldsrc = []
 modern = []
-fnassets = ["dep:fnassets-core"]
 
 [dependencies]
 goldsrc-formats-ir = { path = "../goldsrc-formats-ir" }
@@ -22,7 +21,6 @@ flatasset-texture = { workspace = true }
 flatasset-mesh = { workspace = true }
 flatasset-world = { workspace = true }
 flatasset-audio = { workspace = true }
-fnassets-core = { workspace = true, optional = true }
 zerocopy = { workspace = true }
 bytemuck = { workspace = true }
 thiserror = { workspace = true }

@@ -15,9 +15,6 @@ pub use goldsrc_formats_ir as ir;
 pub use goldsrc_formats_ir::*;
 pub use pipeline::AssetPipeline;
 
-#[cfg(feature = "fnassets")]
-pub use fnassets_core;
-
 #[cfg(test)]
 mod tests {
     use super::*;
