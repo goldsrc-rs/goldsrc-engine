@@ -325,6 +325,8 @@ impl WorldTrace for BspWorldCollision<'_> {
             );
             if trace.all_solid {
                 trace.start_solid = true;
+                trace.fraction = 0.0;
+                trace.endpos = start;
             }
         }
 
@@ -416,6 +418,8 @@ impl WorldTrace for BspWorldCollision<'_> {
                 );
                 if sub_trace.all_solid {
                     sub_trace.start_solid = true;
+                    sub_trace.fraction = 0.0;
+                    sub_trace.endpos = start_l;
                 }
             }
 

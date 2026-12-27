@@ -2,8 +2,8 @@
 
 use goldsrc_engine_api::spatial::WorldTrace;
 use goldsrc_formats_ir::{
-    BUNNYJUMP_MAX_SPEED_FACTOR, IN_DUCK, IN_JUMP, JUMP_IMPULSE, MoveVars, PLAYER_HULL_MIN_DUCKING,
-    PLAYER_HULL_MIN_STANDING, PlayerCmd, PlayerState,
+    BUNNYJUMP_MAX_SPEED_FACTOR, HULL_POINT, IN_DUCK, IN_JUMP, JUMP_IMPULSE, MoveVars,
+    PLAYER_HULL_MIN_DUCKING, PLAYER_HULL_MIN_STANDING, PlayerCmd, PlayerState,
 };
 
 #[inline]
@@ -117,8 +117,8 @@ pub fn pm_friction_with_world<W: WorldTrace + ?Sized>(
                 state.origin[2] + mins_z,
             ];
             let end = [start[0], start[1], start[2] - 34.0];
-            let tr = world.trace_player_hull(start, end, state.active_hull());
-            if tr.fraction == 1.0 {
+            let tr = world.trace_player_hull(start, end, HULL_POINT);
+            if tr.fraction == 1.0 && !tr.start_solid && !tr.all_solid {
                 friction *= vars.edgefriction;
             }
         }
