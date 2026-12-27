@@ -1,14 +1,14 @@
-# GoldSrc.rs
+# GoldSrc.rs — Engine
 
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE)
 [![Rust Edition](https://img.shields.io/badge/Rust-2024-orange.svg)](Cargo.toml)
 
 > **Clean-Room, Zero-Bevy, Deterministic GoldSrc Engine in Rust 2024**
 
-`GoldSrc.rs` is the core engine workspace of the 3-pillar GoldSrc ecosystem:
-- **`GoldSrc.rs`** — Headless engine, ReGameDLL-accurate `pm_shared` physics, BSP30/MDL/SPR/WAD/WAV codecs, sandboxed VFS, GoldSrc Protocol 48 + nextgen netcode, and `abi-barrier` C-ABI FFI.
-- **`GoldSrcModding.rs`** — Modding SDK, WASM/Metamod runtime, `grs` CLI, and standard plugins.
-- **`GoldSrcHub.rs`** — Desktop client hub, VGUI2/HUD frontend, manifests, and game implementations (e.g., `cstrike`).
+`GoldSrc.rs — Engine` is the core engine workspace of the 3-pillar **GoldSrc.rs** ecosystem (`goldsrc-rs`):
+- **`GoldSrc.rs — Engine`** (`goldsrc-rs/goldsrc-engine`) — Headless engine, ReGameDLL-accurate `pm_shared` physics, BSP30/MDL/SPR/WAD/WAV codecs, sandboxed VFS, GoldSrc Protocol 48 + nextgen netcode, and `abi-barrier` C-ABI FFI.
+- **`GoldSrc.rs — Modding`** (`goldsrc-rs/goldsrc`, `goldsrc-runtime`, `goldsrc-sdk`, `goldsrc-cli`, `goldsrc-plugins-standard`) — Modding SDK, WASM/Metamod runtime, `grs` CLI, and standard plugins.
+- **`GoldSrc.rs — Hub`** (`goldsrc-rs/goldsrc-hub`) — Desktop client hub, VGUI2/HUD frontend, manifests, and game implementations (e.g., `cstrike`).
 
 For deep technical specifications, memory layouts, and SMA pipeline invariants, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
